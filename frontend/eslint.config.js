@@ -4,7 +4,7 @@ import react from 'eslint-plugin-react'
 import globals from 'globals'
 
 export default [
-  { ignores: ['dist/**', 'node_modules/**', 'src/components/liquid-glass/**'] },
+  { ignores: ['dist/**', 'node_modules/**'] },
   {
     files: ['**/*.{js,jsx}'],
     ...js.configs.recommended,
