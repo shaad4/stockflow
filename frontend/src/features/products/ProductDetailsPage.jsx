@@ -19,7 +19,7 @@ function ProductCombinations({ id }) {
   const query = useQuery(stockPageOptions(id, page, pageSize));
   return (
     <section className="panel product-combinations">
-      <header><h2>Stock combinations</h2>{query.data && <span>{query.data.count.toLocaleString()} total</span>}</header>
+      <header><h2>Stock combinations</h2>{query.data && <span>{query.data.count.toLocaleString()} {query.data.count === 1 ? "SKU" : "SKUs"}</span>}</header>
       {query.isError ? (
         <div className="product-empty" role="alert">
           <p>{getErrorMessage(query.error)}</p><button className="btn btn-secondary" onClick={() => query.refetch()}>Try again</button>
@@ -29,7 +29,7 @@ function ProductCombinations({ id }) {
           <div className="table-scroll">
             <table>
               <caption className="sr-only">Product stock combinations</caption>
-              <thead><tr><th scope="col">SKU</th><th scope="col">Combination</th><th scope="col">Available quantity</th></tr></thead>
+              <thead><tr><th scope="col">SKU</th><th scope="col">Combination</th><th scope="col" className="product-number">Available</th></tr></thead>
               <tbody>{query.data.results.map((stock) => (
                 <tr key={stock.id}>
                   <td className="product-code">{stock.sku}</td>
@@ -61,21 +61,20 @@ export function ProductDetailsPage() {
   return (
     <>
       <header className="page-heading">
-        <div className="product-detail-title"><ProductImage src={product.ProductImage} large /><div><h1>{product.ProductName}</h1><p>{product.ProductCode}</p></div></div>
+        <div className="product-detail-title"><ProductImage src={product.ProductImage} large /><div><span className="product-code">{product.ProductCode}</span><h1>{product.ProductName}</h1></div></div>
         <Link className="btn btn-primary" to={`/stock?product=${product.id}`}><Boxes size={16} /> Manage stock</Link>
       </header>
       <div className="product-details">
-        <section className="panel product-overview">
-          <h2>Product details</h2>
+        <section className="product-summary" aria-label="Product details">
           <dl className="product-metadata">
+            <div className="product-total"><dt>Total stock</dt><dd>{formatQuantity(product.TotalStock ?? "0")}</dd></div>
             <div><dt>Product ID</dt><dd>{product.ProductID}</dd></div>
             <div><dt>HSN code</dt><dd>{product.HSNCode || "—"}</dd></div>
-            <div><dt>Total stock</dt><dd>{formatQuantity(product.TotalStock ?? "0")}</dd></div>
             <div><dt>Status</dt><dd><span className={`product-status ${product.Active ? "active" : ""}`}>{product.Active ? "Active" : "Inactive"}</span></dd></div>
             <div><dt>Created</dt><dd><time dateTime={product.CreatedDate}>{dateFormat.format(new Date(product.CreatedDate))}</time></dd></div>
           </dl>
         </section>
-        <section className="panel product-overview">
+        <section className="product-overview">
           <h2>Variants and options</h2>
           {product.variants.length ? <dl className="product-variants">{product.variants.map((variant) => (
             <div key={variant.id}><dt>{variant.name}</dt><dd className="product-options">{variant.options.map((option) => <span key={option.id}>{option.value}</span>)}</dd></div>

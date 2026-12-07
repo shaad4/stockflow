@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowUpRight, Boxes, Package, Plus, Search } from "lucide-react";
+import { ArrowUpRight, Package, Plus, Search } from "lucide-react";
 import { Pagination } from "@/components/ui/Pagination";
 import { formatQuantity } from "@/features/inventory/quantity";
 import { getErrorMessage } from "@/lib/errors";
@@ -20,15 +20,15 @@ function CatalogRows({ products }) {
           {product.ProductName}
         </Link>
       </td>
-      <td>{product.ProductID}</td>
+      <td className="product-code">{product.ProductID}</td>
       <td className="product-code">{product.ProductCode}</td>
-      <td>{product.HSNCode || "—"}</td>
-      <td>{product.variants.length}</td>
+      <td className="product-code">{product.HSNCode || "—"}</td>
+      <td className="product-number">{product.variants.length}</td>
       <td className="product-number">{formatQuantity(product.TotalStock ?? "0")}</td>
       <td><span className={`product-status ${product.Active ? "active" : ""}`}>{product.Active ? "Active" : "Inactive"}</span></td>
       <td>
         <Link className="product-action" to={`/stock?product=${product.id}`} aria-label={`Manage stock for ${product.ProductName}`}>
-          <Boxes size={15} /> Manage stock <ArrowUpRight size={13} />
+          Manage stock <ArrowUpRight size={14} />
         </Link>
       </td>
     </tr>
@@ -71,7 +71,7 @@ export function ProductsPage() {
   return (
     <>
       <header className="page-heading">
-        <div><h1>Products</h1><p>Manage the products and variants in your catalog.</p></div>
+        <div><h1>Products</h1>{query.data && <p>{query.data.count.toLocaleString()} {query.data.count === 1 ? "product" : "products"} in the catalog</p>}</div>
         <Link to="/products/new" className="btn btn-primary"><Plus size={17} /> Create product</Link>
       </header>
       <section className="panel product-catalog" aria-label="Product catalog">
@@ -94,7 +94,8 @@ export function ProductsPage() {
           <>
             <div className="table-scroll">
               <table aria-label="Products" aria-busy={query.isPending}>
-                <thead><tr>{["Product", "ID", "Product code", "HSN code", "Variants", "Total stock", "Status", "Actions"].map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead>
+                <thead><tr>{["Product", "ID", "Product code", "HSN code", "Variants", "Total stock", "Status", "Actions"].map((label) =>
+                  <th key={label} scope="col" className={["Variants", "Total stock"].includes(label) ? "product-number" : undefined}>{label}</th>)}</tr></thead>
                 <tbody>
                   {query.isPending ? Array.from({ length: 5 }, (_, index) => (
                     <tr key={index} aria-hidden="true">{Array.from({ length: 8 }, (_, col) => <td key={col}><span className="catalog-skeleton" /></td>)}</tr>
