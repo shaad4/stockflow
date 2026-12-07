@@ -19,7 +19,7 @@ function SessionGate({ guest = false }) {
 }
 
 function NotFound() {
-  return <section className="panel overview-empty">
+  return <section className="page-not-found">
     <h1>Page not found</h1><p>This workspace page could not be found.</p>
     <Link to="/" className="btn btn-secondary">Back to overview</Link>
   </section>
