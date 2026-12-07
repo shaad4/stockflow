@@ -1,12 +1,15 @@
+.transaction-history { border-top: 2px solid var(--accent); }
 .transactions-table { min-width: 880px; }
 .transaction-cell { display: grid; gap: 3px; }
 time.transaction-cell, .transaction-user { white-space: nowrap; }
-.transaction-cell small { font-size: .74rem; color: #5f6c80; }
-.transaction-product strong { font-weight: 600; overflow-wrap: anywhere; }
+time.transaction-cell { font-family: var(--mono); font-size: .75rem; }
+.transaction-cell small { font-size: .7rem; color: var(--muted); }
+.transaction-product strong { font-weight: 650; overflow-wrap: anywhere; }
 .transaction-type {
-  display: inline-flex; align-items: center; gap: 4px; border-radius: 5px;
-  padding: 3px 7px; font-size: .75rem; font-weight: 550; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: .78rem; font-weight: 650; white-space: nowrap;
 }
-.transaction-type.purchase { color: #166345; background: #e9f6ef; }
-.transaction-type.sale { color: #9b342c; background: #fceeea; }
+.transaction-type.purchase, .transaction-quantity.purchase { color: var(--accent); }
+.transaction-type.sale, .transaction-quantity.sale { color: #a24429; }
+.transaction-user { font: 500 .74rem/1.5 var(--mono); color: var(--muted); }
 .transaction-remarks { max-width: 240px; min-width: 100px; overflow-wrap: anywhere; white-space: pre-line; }

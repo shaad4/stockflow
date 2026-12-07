@@ -20,14 +20,14 @@ function StockCombinations({ product }) {
     <section className="panel inventory-panel" aria-labelledby="stock-heading">
       <div className="inventory-panel-heading">
         <h2 id="stock-heading">Stock combinations</h2>
-        {stocks.data && <span className="inventory-count">{stocks.data.count}</span>}
+        {stocks.data && <span className="inventory-count">{stocks.data.count.toLocaleString()} {stocks.data.count === 1 ? 'SKU' : 'SKUs'}</span>}
       </div>
       {stocks.isPending ? <InventoryLoading label="Loading stock combinations" /> :
         stocks.isError ? <InventoryError query={stocks} /> :
         !stocks.data.count ? <InventoryEmpty icon={Boxes} title="No stock combinations" /> : <>
           <div className="table-scroll">
             <table className="inventory-table">
-              <thead><tr><th>SKU</th><th>Combination</th><th className="inventory-number">Available</th><th>Status</th><th>Actions</th></tr></thead>
+              <thead><tr><th scope="col">SKU</th><th scope="col">Combination</th><th scope="col" className="inventory-number">Available</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
               <tbody>{stocks.data.results.map(stock => {
                 const inStock = quantityUnits(stock.quantity) > 0n
                 return (
@@ -79,14 +79,13 @@ export function StockPage() {
   return (
     <div className="inventory-page">
       <div className="page-heading"><div><h1>Stock management</h1><p>Review available stock and record purchases and sales.</p></div></div>
-      <section className="panel inventory-panel" aria-label="Product selection">
+      <section className="inventory-selection" aria-label="Product selection">
         {products.isPending ? <InventoryLoading label="Loading products" /> :
           products.isError ? <InventoryError query={products} /> :
           !products.data.count ? <InventoryEmpty icon={Package} title="No products yet"><p>Create a product to start managing stock.</p>
             <Link className="btn btn-primary" to="/products/new"><Plus size={16} /> Create product</Link></InventoryEmpty> :
           <>
             <div className="inventory-selector">
-              <div className="inventory-icon selector-icon"><Package size={21} /></div>
               <div className="inventory-picker">
                 <label id="select-product" htmlFor="product-picker">Select product</label>
                 <div className="inventory-select-wrapper"><select id="product-picker" value={selectedId ?? ''} onChange={event => changeProduct(event.target.value)}>

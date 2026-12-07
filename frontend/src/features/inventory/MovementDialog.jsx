@@ -67,7 +67,7 @@ export function MovementDialog({ type, product, stock, onClose }) {
   return (
     <dialog
       ref={dialog}
-      className="inventory-dialog"
+      className={`inventory-dialog ${isPurchase ? 'purchase' : 'sale'}`}
       aria-labelledby="movement-title"
       onCancel={event => { event.preventDefault(); if (!submitting.current) onClose() }}
     >

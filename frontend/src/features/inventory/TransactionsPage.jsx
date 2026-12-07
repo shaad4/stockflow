@@ -27,7 +27,7 @@ function TransactionRow({ transaction }) {
       <td><span className={`transaction-type ${purchase ? 'purchase' : 'sale'}`}>
         <Icon size={14} />{purchase ? 'Purchase' : 'Sale'}
       </span></td>
-      <td className="inventory-number">{purchase ? '+' : '−'}{formatQuantity(transaction.quantity)}</td>
+      <td className={`inventory-number transaction-quantity ${purchase ? 'purchase' : 'sale'}`}>{purchase ? '+' : '−'}{formatQuantity(transaction.quantity)}</td>
       <td className="inventory-number">{formatQuantity(transaction.stock_before)}</td>
       <td className="inventory-number">{formatQuantity(transaction.stock_after)}</td>
       <td className="transaction-remarks">{transaction.remarks || '—'}</td>
@@ -41,12 +41,10 @@ export function TransactionsPage() {
   const transactions = useQuery(transactionPageOptions(page))
   return (
     <div className="inventory-page">
-      <div className="page-heading"><div><h1>Transactions</h1><p>Review purchases, sales and the stock balance after each movement.</p></div></div>
-      <section className="panel inventory-panel" aria-labelledby="transactions-heading">
-        <div className="inventory-panel-heading">
-          <h2 id="transactions-heading">Transaction history</h2>
-          {transactions.data && <span className="inventory-count">{transactions.data.count}</span>}
-        </div>
+      <div className="page-heading"><div><h1>Transactions</h1>
+        {transactions.data && <p>{transactions.data.count.toLocaleString()} recorded {transactions.data.count === 1 ? 'movement' : 'movements'}</p>}
+      </div></div>
+      <section className="panel inventory-panel transaction-history" aria-label="Transaction history">
         {transactions.isPending ? <InventoryLoading label="Loading transaction history" /> :
           transactions.isError ? <InventoryError query={transactions} /> :
           !transactions.data.count ? <InventoryEmpty icon={ArrowLeftRight} title="No transactions yet">
@@ -55,8 +53,8 @@ export function TransactionsPage() {
             <div className="table-scroll">
               <table className="inventory-table transactions-table">
                 <thead><tr>
-                  <th>Date &amp; time</th><th>Product / SKU</th><th>Type</th><th className="inventory-number">Quantity</th>
-                  <th className="inventory-number">Stock before</th><th className="inventory-number">Stock after</th><th>Remarks</th><th>Created by</th>
+                  <th scope="col">Date &amp; time</th><th scope="col">Product / SKU</th><th scope="col">Type</th><th scope="col" className="inventory-number">Quantity</th>
+                  <th scope="col" className="inventory-number">Stock before</th><th scope="col" className="inventory-number">Stock after</th><th scope="col">Remarks</th><th scope="col">Created by</th>
                 </tr></thead>
                 <tbody>{transactions.data.results.map(transaction => <TransactionRow key={transaction.id} transaction={transaction} />)}</tbody>
               </table>
