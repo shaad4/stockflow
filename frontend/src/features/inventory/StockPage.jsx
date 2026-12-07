@@ -79,7 +79,7 @@ export function StockPage() {
   return (
     <div className="inventory-page">
       <div className="page-heading"><div><h1>Stock management</h1><p>Review available stock and record purchases and sales.</p></div></div>
-      <section className="panel inventory-panel" aria-labelledby="select-product">
+      <section className="panel inventory-panel" aria-label="Product selection">
         {products.isPending ? <InventoryLoading label="Loading products" /> :
           products.isError ? <InventoryError query={products} /> :
           !products.data.count ? <InventoryEmpty icon={Package} title="No products yet"><p>Create a product to start managing stock.</p>

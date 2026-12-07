@@ -1,4 +1,5 @@
 .inventory-page { display: grid; gap: 24px; min-width: 0; }
+.inventory-page > .page-heading { margin-bottom: 0; }
 .inventory-panel { min-width: 0; overflow: hidden; }
 .inventory-panel-heading, .inventory-selector, .inventory-dialog-heading, .inventory-dialog-footer,
 .inventory-row-actions, .inventory-row-actions button, .inventory-status { display: flex; align-items: center; }
