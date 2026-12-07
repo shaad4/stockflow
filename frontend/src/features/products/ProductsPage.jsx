@@ -19,7 +19,7 @@ const statusOptions = [
 
 function CatalogRows({ products }) {
   return products.map((product) => (
-    <tr key={product.id}>
+    <tr key={product.id} className="catalog-product-row">
       <td>
         <Link className="product-table-name" to={`/products/${product.id}`}>
           <ProductImage src={product.ProductImage} />
