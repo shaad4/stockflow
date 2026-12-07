@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { ProductImage } from '@/features/products/ProductImage'
 import { formatQuantity } from '@/features/inventory/quantity'
+import '@/features/inventory/transactions.css'
 import { getErrorMessage } from '@/lib/errors'
 import { MovementChart } from './MovementChart'
 import { activityOptions, catalogSummaryOptions } from './overviewQueries'
@@ -117,7 +118,7 @@ function RecentTransactions({ activity }) {
             return <tr key={item.id}>
               <td><time dateTime={item.created_at}>{shortDate.format(new Date(item.created_at))}</time></td>
               <td><strong>{item.product_name}</strong></td><td className="ledger-sku">{item.sku}</td>
-              <td><span className={purchase ? 'ledger-purchase' : 'ledger-sale'}><Icon size={14} />{purchase ? 'Purchase' : 'Sale'}</span></td>
+              <td><span className={`transaction-type ${purchase ? 'purchase' : 'sale'}`}><Icon size={14} aria-hidden="true" />{purchase ? 'Purchase' : 'Sale'}</span></td>
               <td>{purchase ? '+' : '−'}{formatQuantity(item.quantity)}</td>
             </tr>
           })}</tbody>

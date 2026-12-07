@@ -64,9 +64,6 @@
 .ledger-transactions time, .ledger-sku, .ledger-transactions td:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ledger-transactions time, .ledger-sku { color: var(--muted); font-size: 12px; }
 .ledger-sku { font-family: var(--mono); }
-.ledger-purchase, .ledger-sale { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; }
-.ledger-purchase { color: #247450; }
-.ledger-sale { color: #a54843; }
 .ledger-empty, .ledger-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 22px 17px; font-size: 13px; color: var(--muted); }
 .review-empty svg { color: #357756; }
 @media (max-width: 1100px) {
