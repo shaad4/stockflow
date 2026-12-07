@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { ArrowLeftRight, Boxes, ChevronRight, Columns3, LogOut, Menu, Package, X } from 'lucide-react'
+import { ArrowLeftRight, Boxes, CalendarDays, ChevronRight, LayoutDashboard, LogOut, Menu, Package, X } from 'lucide-react'
 import { Brand } from '@/components/ui/Brand'
 import { useAuth } from '@/features/auth/AuthContext'
 import './layout.css'
 
 const sections = [
-  { to: '/', label: 'Overview', icon: Columns3 },
+  { to: '/', label: 'Overview', icon: LayoutDashboard },
   { to: '/products', label: 'Products', icon: Package },
   { to: '/stock', label: 'Stock management', icon: Boxes },
   { to: '/transactions', label: 'Transactions', icon: ArrowLeftRight },
@@ -70,6 +70,7 @@ export function DashboardLayout() {
             {detail ? <><Link to={section.to}>{title}</Link><ChevronRight size={13} /><strong aria-current="page">{detail}</strong></> : <strong aria-current="page">{title}</strong>}
           </nav>
           <Link className="mobile-brand" to="/" aria-label="StockFlow overview"><Brand /></Link>
+          <span className="header-date"><CalendarDays size={14} aria-hidden="true" />{new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date())}</span>
         </header>
         <main className="workspace-content" id="workspace-content" tabIndex="-1"><Outlet /></main>
       </div>
