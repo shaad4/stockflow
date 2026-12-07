@@ -36,9 +36,7 @@ Run `npm run lint` and `npm run build` in `frontend/` to check the app. Vite wri
 frontend/
 ├── public/                   StockFlow icon
 ├── src/
-│   ├── components/
-│   │   ├── liquid-glass/     Official shadcn registry files
-│   │   └── ui/               Brand, Deploy button, pagination
+│   ├── components/ui/        Brand and pagination
 │   ├── features/
 │   │   ├── auth/             Account forms and auth context
 │   │   ├── products/         Catalog, creation, preview, details
@@ -50,7 +48,6 @@ frontend/
 │   ├── index.css
 │   └── main.jsx
 ├── .env.example
-├── components.json
 ├── eslint.config.js
 ├── index.html
 ├── jsconfig.json
@@ -86,16 +83,6 @@ Django also exposes `POST /api/auth/verify/`. This endpoint was checked during i
 ### Authentication
 
 The access token stays in memory. The refresh token and username use tab-scoped `sessionStorage` so a reload can restore the session. Scripts with access to the origin can read this storage, including scripts running through an XSS vulnerability. Concurrent unauthorized responses share a refresh request. Logout clears the session and cached inventory.
-
-### Deploy button
-
-The authenticated workspace header uses the official Liquid Glass `GlassActionButton`. Deploy runs a 1.4-second local preview and shows **Deploying…** while pending. The component draws its own checkmark beside **Deployed** and keeps the success state across workspace navigation. StockFlow currently has no deployment service.
-
-The shadcn CLI installed the component with the registry command below. The application customizes it through props in `src/components/ui/DeployButton.jsx`. [GlassActionButton documentation](https://liquidglass.onemorethink.dev/docs/action-button.md)
-
-```sh
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/action-button.json
-```
 
 ## Backend setup changes
 
