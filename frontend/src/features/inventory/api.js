@@ -1,5 +1,18 @@
 import api from '@/lib/axios'
 
+export function transactionPageOptions(page = 1, pageSize = 20) {
+  return {
+    queryKey: ['transactions', page, pageSize],
+    queryFn: async ({ signal }) => {
+      const { data } = await api.get('/inventory/transactions/', {
+        params: { page, page_size: pageSize },
+        signal,
+      })
+      return data
+    },
+  }
+}
+
 export function stockPageOptions(productId, page = 1, pageSize = 20) {
   return {
     queryKey: ['stocks', productId, page, pageSize],
