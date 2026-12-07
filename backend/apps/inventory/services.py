@@ -1,0 +1,64 @@
+from decimal import Decimal
+
+from django.db import transaction
+from django.db.models import F
+from django.utils import timezone
+from rest_framework.exceptions import ValidationError
+
+from apps.products.models import Products
+
+from .models import ProductStock, StockTransaction
+from .exceptions import (
+    StockNotFoundError,
+    InactiveProductError,
+)
+
+
+@transaction.atomic
+def purchase_stock(
+    *,
+    stock_id,
+    quantity,
+    created_by,
+    remarks=""
+):
+    if quantity <= Decimal("0"):
+        raise ValidationError("Quantity must be positive.")
+
+    updated = ProductStock.objects.filter(
+        id=stock_id,
+        product__Active=True
+    ).update(
+        quantity=F("quantity") + quantity,
+        updated_at=timezone.now()
+    )
+
+    if not updated:
+        if not ProductStock.objects.filter(id=stock_id).exists():
+            raise StockNotFoundError()
+
+        raise InactiveProductError()
+
+    stock = ProductStock.objects.get(id=stock_id)
+
+    stock_after = stock.quantity
+    stock_before = stock_after - quantity
+
+    Products.objects.filter(
+        id=stock.product_id
+    ).update(
+        TotalStock=F("TotalStock") + quantity,
+        UpdatedDate=timezone.now()
+    )
+
+    stock_transaction = StockTransaction.objects.create(
+        stock=stock,
+        transaction_type=StockTransaction.TransactionType.PURCHASE,
+        quantity=quantity,
+        stock_before=stock_before,
+        stock_after=stock_after,
+        created_by=created_by,
+        remarks=remarks
+    )
+
+    return stock_transaction
