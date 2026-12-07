@@ -178,3 +178,77 @@ class StockOption(models.Model):
 
     def __str__(self):
         return f"{self.stock.sku} - {self.sub_variant.value}"
+
+
+class StockTransaction(models.Model):
+
+    class TransactionType(models.TextChoices):
+        PURCHASE = "PURCHASE", "Purchase"
+        SALE = "SALE", "Sale"
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False
+    )
+    stock = models.ForeignKey(
+        ProductStock,
+        on_delete=models.PROTECT,
+        related_name="transactions"
+    )
+    transaction_type = models.CharField(
+        max_length=10,
+        choices=TransactionType.choices
+    )
+    quantity = models.DecimalField(
+        max_digits=20,
+        decimal_places=8
+    )
+    stock_before = models.DecimalField(
+        max_digits=20,
+        decimal_places=8
+    )
+    stock_after = models.DecimalField(
+        max_digits=20,
+        decimal_places=8
+    )
+    created_by = models.ForeignKey(
+        "auth.User",
+        on_delete=models.PROTECT,
+        related_name="stock_transactions"
+    )
+    remarks = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "inventory_stock_transaction"
+        ordering = ["-created_at"]
+
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0),
+                name="transaction_quantity_positive"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(stock_before__gte=0),
+                name="transaction_stock_before_non_negative"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(stock_after__gte=0),
+                name="transaction_stock_after_non_negative"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    transaction_type__in=["PURCHASE", "SALE"]
+                ),
+                name="valid_stock_transaction_type"
+            )
+        ]
+
+        indexes = [
+            models.Index(fields=["stock", "-created_at"]),
+            models.Index(fields=["transaction_type", "-created_at"])
+        ]
+
+    def __str__(self):
+        return f"{self.stock.sku} - {self.transaction_type}"
