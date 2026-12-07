@@ -17,7 +17,8 @@ export function InventoryLoading({ label }) {
   )
 }
 
-export function InventoryEmpty({ icon: Icon, title, children }) {
+export function InventoryEmpty({ icon, title, children }) {
+  const Icon = icon
   return (
     <div className="inventory-state">
       <span className="inventory-empty-icon"><Icon size={24} strokeWidth={1.6} /></span>
