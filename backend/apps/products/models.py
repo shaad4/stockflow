@@ -78,3 +78,29 @@ class Variant(models.Model):
 
     def __str__(self):
         return f"{self.product.ProductName} - {self.name}"
+
+
+class SubVariant(models.Model):
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False
+    )
+    variant = models.ForeignKey(
+        Variant,
+        on_delete=models.CASCADE,
+        related_name="options"
+    )
+    value = models.CharField(max_length=100)
+
+    class Meta:
+        db_table = "products_subvariant"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["variant", "value"],
+                name="unique_variant_option"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.variant.name} - {self.value}"
