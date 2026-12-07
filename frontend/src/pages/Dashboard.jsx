@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, ArrowLeftRight, Boxes, Layers3, Package, PackageCheck, Plus } from 'lucide-react'
+import {
+  ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUpRight, Boxes, ChartColumn, CheckCircle2,
+  ChevronLeft, ChevronRight, ClipboardList, Package, PackageSearch, Plus,
+} from 'lucide-react'
 import { ProductImage } from '@/features/products/ProductImage'
 import { formatQuantity } from '@/features/inventory/quantity'
 import { getErrorMessage } from '@/lib/errors'
@@ -9,57 +12,117 @@ import { MovementChart } from './MovementChart'
 import { activityOptions, catalogSummaryOptions } from './overviewQueries'
 import './dashboard.css'
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })
-const countFormat = new Intl.NumberFormat()
+const shortDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })
+const amountFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 8 })
 
-function Metric({ title, value, icon: Icon, tone, loading }) {
+function QueryNotice({ query }) {
+  if (query.isError) return (
+    <div role="alert" className="ledger-notice">
+      {getErrorMessage(query.error)} <button className="ledger-link" onClick={() => query.refetch()}>Try again</button>
+    </div>
+  )
+  return <p className="ledger-notice" role="status">Loading…</p>
+}
+
+function LedgerStat({ label, value, icon: Icon, detail, to }) {
+  const formatted = value != null && value !== '—' ? amountFormat.format(value) : '—'
   return (
-    <div className="panel metric">
-      <div className="metric-label"><span>{title}</span><Icon size={17} strokeWidth={1.8} className={tone} /></div>
-      {loading ? <span className="metric-skeleton" aria-label="Loading" /> : <strong>{value ?? '—'}</strong>}
+    <div className="overview-stat">
+      <dt><Icon size={16} aria-hidden="true" />{label}</dt>
+      <dd>{to.startsWith('#') ? <a href={to} aria-label={`${label}: ${formatted}. ${detail}`}>{formatted}</a> :
+        <Link to={to} aria-label={`${label}: ${formatted}. ${detail}`}>{formatted}</Link>}</dd>
+      <dd className="stat-detail">{detail}</dd>
     </div>
   )
 }
 
-function QueryNotice({ query }) {
-  if (query.isError) return <div role="alert" className="overview-notice">{getErrorMessage(query.error)} <button className="text-action" onClick={() => query.refetch()}>Try again</button></div>
-  return <p className="overview-notice" role="status">Loading…</p>
+function StockReview({ catalog }) {
+  const [page, setPage] = useState(0)
+  const products = catalog.data?.outOfStock ?? []
+  const pageSize = 4
+  const pages = Math.ceil(products.length / pageSize)
+  const current = Math.min(page, Math.max(0, pages - 1))
+  const start = current * pageSize
+  return (
+    <section className="ledger-section stock-review" id="stock-review" aria-labelledby="review-title">
+      <div className="ledger-heading"><h2 id="review-title"><PackageSearch size={17} />Stock review</h2></div>
+      {catalog.data ? products.length ? <>
+        <p className="review-context">Active products with zero stock</p>
+        <ul>{products.slice(start, start + pageSize).map(product => <li key={product.id}>
+          <Link to={`/stock?product=${product.id}`} aria-label={`Manage stock for ${product.ProductName}`}>
+            <span><strong>{product.ProductName}</strong><small>{product.ProductCode}</small></span>
+            <ArrowRight size={15} />
+          </Link>
+        </li>)}</ul>
+        {pages > 1 && <div className="review-pager"><span>{start + 1}–{Math.min(start + pageSize, products.length)} of {products.length}</span>
+          <div><button type="button" className="icon-button" aria-label="Previous out-of-stock products" disabled={!current} onClick={() => setPage(current - 1)}><ChevronLeft size={14} /></button>
+          <button type="button" className="icon-button" aria-label="Next out-of-stock products" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}><ChevronRight size={14} /></button></div>
+        </div>}
+      </> : <div className="ledger-empty review-empty"><CheckCircle2 size={20} /><p>No active products with zero stock.</p></div> : <QueryNotice query={catalog} />}
+    </section>
+  )
+}
+
+function ActivitySection({ query, days, setDays }) {
+  return (
+    <section className="ledger-section activity-section" aria-labelledby="movements-title">
+      <div className="ledger-heading">
+        <h2 id="movements-title"><ChartColumn size={17} />Stock movements</h2>
+        <div className="period-switch" role="group" aria-label="Stock movement period">
+          {[7, 14].map(period => (
+            <button key={period} type="button" aria-pressed={days === period} onClick={() => setDays(period)}>
+              {period} days
+            </button>
+          ))}
+        </div>
+      </div>
+      {query.data ? <MovementChart dates={query.data.dates} /> : <QueryNotice query={query} />}
+    </section>
+  )
 }
 
 function RecentProducts({ catalog }) {
   return (
-    <section className="panel summary-panel">
-      <div className="panel-header"><h2>Recent products</h2><Link className="text-action" to="/products">View all <ArrowRight size={13} /></Link></div>
-      {catalog.data ? catalog.data.recent.length ? <ul className="recent-products">
+    <section className="ledger-section latest-products" aria-labelledby="recent-products-title">
+      <div className="ledger-heading">
+        <h2 id="recent-products-title"><Package size={17} />Recent products</h2>
+        <Link className="ledger-link" to="/products" aria-label="View product catalog">Catalog <ArrowUpRight size={14} /></Link>
+      </div>
+      {catalog.data ? catalog.data.recent.length ? <ul>
         {catalog.data.recent.map(product => (
           <li key={product.id}><Link to={`/products/${product.id}`}>
             <ProductImage src={product.ProductImage} />
-            <span><strong>{product.ProductName}</strong><small>{product.ProductCode}</small></span>
-            <ArrowUpRight size={15} />
+            <span className="recent-product-info"><strong>{product.ProductName}</strong><small>{product.ProductCode}</small></span>
+            <span className="recent-product-stock" title="Available stock">{formatQuantity(product.TotalStock ?? '0')}<span className="sr-only"> in stock</span></span>
           </Link></li>
         ))}
-      </ul> : <div className="overview-empty"><Package size={23} /><h3>No products yet</h3><Link className="text-action" to="/products/new">Create your first product <ArrowRight size={14} /></Link></div> : <QueryNotice query={catalog} />}
+      </ul> : <div className="ledger-empty"><p>Your catalog is empty.</p><Link className="ledger-link" to="/products/new">Add the first product <ArrowRight size={14} /></Link></div> : <QueryNotice query={catalog} />}
     </section>
   )
 }
 
 function RecentTransactions({ activity }) {
   return (
-    <section className="panel summary-panel">
-      <div className="panel-header"><h2>Recent transactions</h2><Link className="text-action" to="/transactions">View all <ArrowRight size={13} /></Link></div>
+    <section className="ledger-section ledger-transactions" aria-labelledby="recent-transactions-title">
+      <div className="ledger-heading">
+        <h2 id="recent-transactions-title"><ClipboardList size={17} />Recent transactions</h2>
+        <Link className="ledger-link" to="/transactions">View history <ArrowUpRight size={14} /></Link>
+      </div>
       {activity.data ? activity.data.recent.length ? (
         <div className="table-scroll"><table>
-          <thead><tr>{['Product', 'SKU', 'Type', 'Quantity', 'Date'].map(label => <th key={label}>{label}</th>)}</tr></thead>
+          <thead><tr>{['Date', 'Product', 'SKU', 'Movement', 'Quantity'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
           <tbody>{activity.data.recent.map(item => {
             const purchase = item.transaction_type === 'PURCHASE'
+            const Icon = purchase ? ArrowDownLeft : ArrowUpRight
             return <tr key={item.id}>
-              <td><strong>{item.product_name}</strong></td><td className="cell-code">{item.sku}</td>
-              <td><span className={`movement-chip ${purchase ? 'incoming' : 'outgoing'}`}>{purchase ? <ArrowDownLeft size={13} /> : <ArrowUpRight size={13} />}{purchase ? 'Purchase' : 'Sale'}</span></td>
-              <td>{formatQuantity(item.quantity)}</td><td>{dateFormat.format(new Date(item.created_at))}</td>
+              <td><time dateTime={item.created_at}>{shortDate.format(new Date(item.created_at))}</time></td>
+              <td><strong>{item.product_name}</strong></td><td className="ledger-sku">{item.sku}</td>
+              <td><span className={purchase ? 'ledger-purchase' : 'ledger-sale'}><Icon size={14} />{purchase ? 'Purchase' : 'Sale'}</span></td>
+              <td>{purchase ? '+' : '−'}{formatQuantity(item.quantity)}</td>
             </tr>
           })}</tbody>
         </table></div>
-      ) : <div className="overview-empty"><ArrowLeftRight size={23} /><h3>No transactions yet</h3><p>Your first purchase or sale will appear here.</p></div> : <QueryNotice query={activity} />}
+      ) : <div className="ledger-empty"><p>No transactions recorded yet.</p><Link className="ledger-link" to="/stock">Manage stock <ArrowRight size={14} /></Link></div> : <QueryNotice query={activity} />}
     </section>
   )
 }
@@ -69,33 +132,28 @@ export function Dashboard() {
   const catalog = useQuery(catalogSummaryOptions)
   const activity = useQuery(activityOptions(days, new Date()))
   return (
-    <>
-      <header className="page-heading">
-        <div><h1>Inventory overview</h1><p>Stock levels, recent products, and inventory activity.</p></div>
+    <div className="overview-ledger">
+      <header className="page-heading overview-heading">
+        <h1>Inventory overview</h1>
         <div className="overview-actions">
-          <Link to="/stock" className="btn btn-secondary"><Boxes size={16} /> Manage stock</Link>
-          <Link to="/products/new" className="btn btn-primary"><Plus size={17} /> Create product</Link>
+          <Link to="/stock" className="btn btn-secondary"><Boxes size={16} />Manage stock</Link>
+          <Link to="/products/new" className="btn btn-primary"><Plus size={16} />Add product</Link>
         </div>
       </header>
-      <section className="metric-grid" aria-label="Inventory totals">
-        <Metric title="Total products" icon={Package} tone="metric-blue" loading={catalog.isPending} value={catalog.data && countFormat.format(catalog.data.total)} />
-        <Metric title="Available stock" icon={Layers3} tone="metric-green" loading={catalog.isPending} value={catalog.data?.available} />
-        <Metric title="Active products" icon={PackageCheck} tone="metric-purple" loading={catalog.isPending} value={catalog.data && countFormat.format(catalog.data.active)} />
-        <Metric title="Transactions" icon={ArrowLeftRight} tone="metric-orange" loading={activity.isPending} value={activity.data && countFormat.format(activity.data.total)} />
-      </section>
-      <div className="overview-middle">
-        <section className="panel summary-panel activity-panel">
-          <div className="panel-header">
-            <h2>Stock movements</h2>
-            <select aria-label="Stock movement period" value={days} onChange={e => setDays(Number(e.target.value))}>
-              <option value={7}>Last 7 days</option><option value={14}>Last 14 days</option>
-            </select>
-          </div>
-          {activity.data ? <><div className="chart-legend"><span>Purchases</span><span>Sales</span></div><MovementChart dates={activity.data.dates} /></> : <QueryNotice query={activity} />}
-        </section>
+      <dl className="stock-totals" aria-label="Inventory totals" aria-busy={catalog.isPending || activity.isPending}>
+        <LedgerStat label="Products" icon={Package} value={catalog.data?.total} detail={catalog.data ? `${catalog.data.active.toLocaleString()} active` : 'Catalog'} to="/products" />
+        <LedgerStat label="Stock on hand" icon={Boxes} value={catalog.data?.available} detail="Across all products" to="/stock" />
+        <LedgerStat label="Out of stock" icon={PackageSearch} value={catalog.data?.outOfStock.length} detail="Active products" to="#stock-review" />
+        <LedgerStat label="Transactions" icon={ArrowLeftRight} value={activity.data?.total} detail="All movements" to="/transactions" />
+      </dl>
+      <div className="ledger-middle">
+        <ActivitySection query={activity} days={days} setDays={setDays} />
+        <StockReview catalog={catalog} />
+      </div>
+      <div className="ledger-middle ledger-bottom">
+        <RecentTransactions activity={activity} />
         <RecentProducts catalog={catalog} />
       </div>
-      <RecentTransactions activity={activity} />
-    </>
+    </div>
   )
 }

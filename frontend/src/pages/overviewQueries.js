@@ -15,11 +15,13 @@ export const catalogSummaryOptions = {
     } while (data.next)
     const products = [...records.values()]
     const quantities = products.map(item => quantityUnits(item.TotalStock ?? '0'))
+    const outOfStock = products.filter(item => item.Active && quantityUnits(item.TotalStock) === 0n)
     return {
       total: products.length,
       active: products.filter(item => item.Active).length,
       available: quantities.includes(null) ? '—' : displayUnits(quantities.reduce((sum, value) => sum + value, 0n)),
       recent: products.slice(0, 5),
+      outOfStock: outOfStock.map(({ id, ProductName, ProductCode }) => ({ id, ProductName, ProductCode })),
     }
   },
 }
