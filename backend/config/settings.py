@@ -39,10 +39,11 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     'rest_framework',
+    'versatileimagefield',
 
-    'accounts',
-    'inventory',
-    'products',
+    'apps.accounts',
+    'apps.inventory',
+    'apps.products',
 
 ]
 
