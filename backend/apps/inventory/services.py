@@ -1,3 +1,4 @@
+import logging
 from decimal import Decimal
 
 from django.db import transaction
@@ -14,6 +15,7 @@ from .exceptions import (
     InsufficientStockError,
 )
 
+logger = logging.getLogger("stockflow.inventory")
 
 @transaction.atomic
 def purchase_stock(
@@ -60,6 +62,14 @@ def purchase_stock(
         stock_after=stock_after,
         created_by=created_by,
         remarks=remarks
+    )
+
+    transaction.on_commit(
+        lambda: logger.info(
+            "Purchase successful | SKU: %s | Quantity: %s",
+            stock.sku,
+            quantity
+        )
     )
 
     return stock_transaction
@@ -118,6 +128,14 @@ def sell_stock(
         stock_after=stock_after,
         created_by=created_by,
         remarks=remarks
+    )
+
+    transaction.on_commit(
+        lambda: logger.info(
+            "Sale successful | SKU: %s | Quantity: %s",
+            stock.sku,
+            quantity
+        )
     )
 
     return stock_transaction

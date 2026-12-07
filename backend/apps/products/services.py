@@ -1,3 +1,4 @@
+import logging
 from decimal import Decimal
 from itertools import product as cartesian_product
 from math import prod
@@ -14,6 +15,7 @@ from .utils import (
     generate_combination_key,
 )
 
+logger = logging.getLogger("stockflow.products")
 
 @transaction.atomic
 def create_product(
@@ -97,5 +99,12 @@ def create_product(
     # Bulk insert
     ProductStock.objects.bulk_create(stocks)
     StockOption.objects.bulk_create(stock_options)
+
+    transaction.on_commit(
+        lambda: logger.info(
+            "Product created | ProductCode: %s",
+            product.ProductCode
+        )
+    )
 
     return product
