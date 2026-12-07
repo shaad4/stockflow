@@ -52,3 +52,29 @@ class Products(models.Model):
 
     def __str__(self):
         return self.ProductName
+
+
+class Variant(models.Model):
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False
+    )
+    product = models.ForeignKey(
+        Products,
+        on_delete=models.CASCADE,
+        related_name="variants"
+    )
+    name = models.CharField(max_length=100)
+
+    class Meta:
+        db_table = "products_variant"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["product", "name"],
+                name="unique_product_variant"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.product.ProductName} - {self.name}"
