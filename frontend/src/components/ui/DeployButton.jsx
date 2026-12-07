@@ -5,7 +5,7 @@ function previewDeployment() {
   return new Promise(resolve => window.setTimeout(resolve, 1400))
 }
 
-export function DeployButton() {
+export default function DeployButton() {
   return (
     <GlassActionButton
       material="tinted"

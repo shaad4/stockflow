@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { ArrowLeftRight, Boxes, ChevronRight, LayoutDashboard, LogOut, Menu, Package, PanelsTopLeft, X } from 'lucide-react'
 import { Brand } from '@/components/ui/Brand'
-import { DeployButton } from '@/components/ui/DeployButton'
 import { useAuth } from '@/features/auth/AuthContext'
 import './layout.css'
+
+const DeployButton = lazy(() => import('@/components/ui/DeployButton'))
 
 const sections = [
   { to: '/', label: 'Overview', icon: LayoutDashboard },
@@ -71,7 +72,9 @@ export function DashboardLayout() {
             {detail ? <><Link to={section.to}>{title}</Link><ChevronRight size={13} /><strong aria-current="page">{detail}</strong></> : <strong aria-current="page">{title}</strong>}
           </nav>
           <div className="header-user" title={user.username}><span className="user-dot" />{user.username}</div>
-          <DeployButton />
+          <Suspense fallback={<span className="inline-block h-10 w-32" />}>
+            <DeployButton />
+          </Suspense>
         </header>
         <main className="workspace-content" id="workspace-content" tabIndex="-1"><Outlet /></main>
       </div>
