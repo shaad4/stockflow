@@ -6,10 +6,17 @@ from rest_framework_simplejwt.views import (
     TokenVerifyView,
 )
 
+from .views import RegisterView
+
 
 app_name = "accounts"
 
 urlpatterns = [
+    path(
+        "register/",
+        RegisterView.as_view(),
+        name="register"
+    ),
     path(
         "login/",
         TokenObtainPairView.as_view(),
