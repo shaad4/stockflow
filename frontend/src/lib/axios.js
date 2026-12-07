@@ -35,8 +35,12 @@ export function refreshAccess() {
 
 api.interceptors.request.use(config => {
   const { access, revision } = getCredentials()
+  if (config.retried && config.sessionRevision !== revision) {
+    throw new axios.CanceledError('Session changed')
+  }
   config.sessionRevision = revision
   if (access) config.headers.Authorization = `Bearer ${access}`
+  else delete config.headers.Authorization
   return config
 })
 
