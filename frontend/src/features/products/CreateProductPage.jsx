@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm, useFieldArray } from "react-hook-form";
-import { ArrowRight, Plus } from "lucide-react";
+import { ListTree, Package, PackagePlus, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { getErrorMessage, getFieldErrors } from "@/lib/errors";
 import { CombinationPreview } from "./CombinationPreview";
@@ -71,7 +71,10 @@ export function CreateProductPage() {
       <form className="intake-form" onSubmit={form.handleSubmit(submit)} noValidate>
         <div className="intake-sheet">
           <section className="intake-section" aria-labelledby="product-information">
-            <h2 id="product-information">Product information</h2>
+            <div className="intake-section-heading">
+              <span className="intake-section-icon"><Package size={18} aria-hidden="true" /></span>
+              <h2 id="product-information">Product information</h2>
+            </div>
             <div className="intake-basics">
               <div className="intake-fields">
                 <div className="intake-field">
@@ -92,7 +95,10 @@ export function CreateProductPage() {
             </div>
           </section>
           <section className="intake-section" aria-labelledby="product-variants">
-            <h2 id="product-variants">Variants</h2>
+            <div className="intake-section-heading">
+              <span className="intake-section-icon"><ListTree size={18} aria-hidden="true" /></span>
+              <h2 id="product-variants">Variants</h2>
+            </div>
             <p className="intake-help">Add at least one variant and an option for each variant.</p>
             {variants.fields.map((variant, index) => (
               <VariantEditor key={variant.id} index={index} form={form} errors={errors.variants?.[index]}
@@ -109,9 +115,9 @@ export function CreateProductPage() {
           <FormError error={errors.root?.server} />
           <div className="intake-actions">
             <button type="submit" className="btn btn-primary" disabled={isSubmitting} aria-busy={isSubmitting}>
-              {isSubmitting ? "Creating…" : "Create product"} <ArrowRight size={16} />
+              <PackagePlus size={16} aria-hidden="true" /> {isSubmitting ? "Creating…" : "Create product"}
             </button>
-            <Link to="/products" className="intake-cancel">Cancel</Link>
+            <Link to="/products" className="intake-cancel"><X size={14} aria-hidden="true" /> Cancel</Link>
           </div>
         </aside>
       </form>

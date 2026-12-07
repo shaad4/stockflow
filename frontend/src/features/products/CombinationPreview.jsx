@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, Layers3 } from "lucide-react";
+import { ChevronDown, Table2 } from "lucide-react";
 import { useWatch } from "react-hook-form";
 import { combinationLimit, getPreview } from "./productForm";
 
@@ -13,7 +13,7 @@ export function CombinationPreview({ control }) {
   return (
     <section className="intake-preview" aria-labelledby="combination-heading">
       <div className="preview-heading">
-        <Layers3 size={20} strokeWidth={1.5} aria-hidden="true" />
+        <span className="intake-section-icon"><Table2 size={18} aria-hidden="true" /></span>
         <h2 id="combination-heading">Combination preview</h2>
       </div>
       <div className="preview-count" aria-live="polite" aria-atomic="true">
