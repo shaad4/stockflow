@@ -1,6 +1,7 @@
 import uuid
 
 from django.db import models
+from decimal import Decimal
 from django.utils.translation import gettext_lazy as _
 from versatileimagefield.fields import VersatileImageField
 
@@ -104,3 +105,76 @@ class SubVariant(models.Model):
 
     def __str__(self):
         return f"{self.variant.name} - {self.value}"
+
+
+
+class ProductStock(models.Model):
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False
+    )
+    product = models.ForeignKey(
+        "products.Products",
+        on_delete=models.CASCADE,
+        related_name="stocks"
+    )
+    options = models.ManyToManyField(
+        "products.SubVariant",
+        through="StockOption",
+        related_name="stock_combinations"
+    )
+    sku = models.CharField(
+        max_length=255,
+        unique=True
+    )
+    combination_key = models.CharField(max_length=64)
+
+    quantity = models.DecimalField(
+        max_digits=20,
+        decimal_places=8,
+        default=Decimal("0.00")
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "inventory_product_stock"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["product", "combination_key"],
+                name="unique_product_stock_combination"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gte=0),
+                name="stock_quantity_non_negative"
+            )
+        ]
+
+    def __str__(self):
+        return self.sku
+
+
+class StockOption(models.Model):
+    stock = models.ForeignKey(
+        ProductStock,
+        on_delete=models.CASCADE,
+        related_name="stock_options"
+    )
+    sub_variant = models.ForeignKey(
+        "products.SubVariant",
+        on_delete=models.PROTECT,
+        related_name="stock_options"
+    )
+
+    class Meta:
+        db_table = "inventory_stock_option"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["stock", "sub_variant"],
+                name="unique_stock_option"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.stock.sku} - {self.sub_variant.value}"
