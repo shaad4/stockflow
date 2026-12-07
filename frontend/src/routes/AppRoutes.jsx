@@ -1,13 +1,16 @@
+import { lazy, Suspense } from 'react'
 import { Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from '@/features/auth/AuthContext'
 import { LoginPage, RegisterPage } from '@/features/auth/AuthPages'
 import { ProductsPage } from '@/features/products/ProductsPage'
-import { CreateProductPage } from '@/features/products/CreateProductPage'
 import { ProductDetailsPage } from '@/features/products/ProductDetailsPage'
 import { StockPage } from '@/features/inventory/StockPage'
 import { TransactionsPage } from '@/features/inventory/TransactionsPage'
 import { DashboardLayout } from '@/layouts/DashboardLayout'
 import { Dashboard } from '@/pages/Dashboard'
+
+const CreateProductPage = lazy(() => import('@/features/products/CreateProductPage')
+  .then(module => ({ default: module.CreateProductPage })))
 
 function SessionGate({ guest = false }) {
   const { user, isLoading } = useAuth()
@@ -37,7 +40,11 @@ export function AppRoutes() {
           <Route element={<DashboardLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="products" element={<ProductsPage />} />
-            <Route path="products/new" element={<CreateProductPage />} />
+            <Route path="products/new" element={
+              <Suspense fallback={<p role="status">Opening product form…</p>}>
+                <CreateProductPage />
+              </Suspense>
+            } />
             <Route path="products/:id" element={<ProductDetailsPage />} />
             <Route path="stock" element={<StockPage />} />
             <Route path="transactions" element={<TransactionsPage />} />
