@@ -24,7 +24,7 @@ export function CreateProductPage() {
   const navigate = useNavigate();
   const client = useQueryClient();
   const submitting = useRef(false);
-  const form = useForm({ defaultValues: { name: "", hsn_code: "", variants: [emptyVariant()] } });
+  const form = useForm({ defaultValues: { name: "", hsn_code: "", image: null, variants: [emptyVariant()] } });
   const { control, register, setError, formState: { errors, isSubmitting } } = form;
   const variants = useFieldArray({ control, name: "variants" });
   const mutation = useMutation({ mutationFn: createProduct, retry: false });
@@ -35,7 +35,7 @@ export function CreateProductPage() {
     form.clearErrors();
     try {
       const { errors: issues, product } = validateProduct(values);
-      const image = values.image?.[0];
+      const image = values.image;
       const imageError = await validateImage(image);
       if (imageError) issues.image = imageError;
       const entries = Object.entries(issues);

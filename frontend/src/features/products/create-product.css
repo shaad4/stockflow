@@ -28,12 +28,16 @@
   position: relative; height: 115px; display: grid; place-items: center; overflow: hidden;
   border: 1px dashed #a5b7d8; border-radius: 7px; background: #f5f8fe;
 }
-.image-picker:hover { border-color: var(--accent); background: #eef3ff; }
-.image-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.image-picker img { width: 100%; height: 100%; object-fit: contain; }
+.image-picker:hover:enabled { border-color: var(--accent); background: #eef3ff; }
+.image-preview { border: 1px solid var(--line); background: #f7f9fc; }
+.image-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .image-prompt { display: grid; gap: 7px; justify-items: center; color: var(--accent); }
-.image-prompt strong, .image-replace { font-size: 12px; font-weight: 600; }
-.image-replace { position: absolute; bottom: 5px; display: flex; align-items: center; gap: 5px; padding: 3px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--ink); }
+.image-prompt strong { font-size: 12px; font-weight: 600; }
+.image-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.image-tool { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 29px; padding: 4px 8px; border: 1px solid #c5cfde; border-radius: 4px; background: white; color: #344762; font-size: 12px; font-weight: 600; }
+.image-tool:first-child { color: var(--accent); border-color: #b9c9ec; }
+.image-tool:hover:enabled { background: #eef3fc; }
+.image-tool[aria-disabled=true], .image-picker[aria-disabled=true] { opacity: .48; cursor: default; }
 .image-filename { display: flex; align-items: center; gap: 4px; font-size: 12px; }
 .image-filename span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .image-filename button, .option-remove, .delete-variant { display: inline-grid; place-items: center; color: var(--muted); border: 0; background: transparent; border-radius: 4px; }
@@ -86,8 +90,8 @@
 .intake-cancel:hover { background: #eff3f9; border-color: #a1b1c6; }
 .product-form-error { margin: 2px 0 0; color: #ad3445; font-size: 12px; line-height: 1.45; }
 .intake-preview > .product-form-error { margin-bottom: 12px; }
-.intake-form [aria-invalid="true"], .option-control:has([aria-invalid="true"]), .image-picker.has-error { border-color: #ba4555; }
-.intake-form :focus-visible, .image-picker:has(input:focus-visible), .option-control:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.intake-form [aria-invalid="true"], .option-control:has([aria-invalid="true"]) { border-color: #ba4555; }
+.intake-form :focus-visible, .option-control:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .option-control input:focus-visible { outline: 0; }
 @media (max-width: 1080px) and (min-width: 801px) {
   .intake-form { grid-template-columns: minmax(0, 1fr) minmax(220px, .45fr); }
