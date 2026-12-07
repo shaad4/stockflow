@@ -5,5 +5,6 @@ from django.urls import path, include
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/products/", include("apps.products.urls")),
+    path("api/inventory/", include("apps.inventory.urls")),
     path("api-auth/", include("rest_framework.urls")),
 ]
