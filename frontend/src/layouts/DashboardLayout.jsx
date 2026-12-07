@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { ArrowLeftRight, Boxes, ChevronRight, LayoutDashboard, LogOut, Menu, Package, PanelsTopLeft, X } from 'lucide-react'
+import { ArrowLeftRight, Boxes, ChevronRight, Columns3, LogOut, Menu, Package, X } from 'lucide-react'
 import { Brand } from '@/components/ui/Brand'
 import { useAuth } from '@/features/auth/AuthContext'
 import './layout.css'
 
 const sections = [
-  { to: '/', label: 'Overview', icon: LayoutDashboard },
+  { to: '/', label: 'Overview', icon: Columns3 },
   { to: '/products', label: 'Products', icon: Package },
   { to: '/stock', label: 'Stock management', icon: Boxes },
   { to: '/transactions', label: 'Transactions', icon: ArrowLeftRight },
@@ -28,7 +28,7 @@ function Sidebar({ user, logout, close }) {
       </nav>
       <div className="sidebar-account">
         <span className="user-avatar" aria-hidden="true">{user.username.slice(0, 2).toUpperCase()}</span>
-        <div><strong>{user.username}</strong><span>Signed in</span></div>
+        <div><span>Signed in as</span><strong>{user.username}</strong></div>
         <button className="signout" onClick={logout} aria-label="Log out" title="Log out"><LogOut size={16} /></button>
       </div>
     </div>
@@ -66,10 +66,10 @@ export function DashboardLayout() {
         <header className="workspace-header">
           <button className="icon-button open-drawer" type="button" aria-label="Open navigation" onClick={() => drawer.current.showModal()}><Menu size={19} /></button>
           <nav className="breadcrumbs" aria-label="Breadcrumb">
-            <PanelsTopLeft size={16} aria-hidden="true" /><Link to="/">Workspace</Link><ChevronRight size={13} />
+            <Link to="/">Workspace</Link><ChevronRight size={13} />
             {detail ? <><Link to={section.to}>{title}</Link><ChevronRight size={13} /><strong aria-current="page">{detail}</strong></> : <strong aria-current="page">{title}</strong>}
           </nav>
-          <div className="header-user" title={user.username}><span className="user-dot" />{user.username}</div>
+          <Link className="mobile-brand" to="/" aria-label="StockFlow overview"><Brand /></Link>
         </header>
         <main className="workspace-content" id="workspace-content" tabIndex="-1"><Outlet /></main>
       </div>
