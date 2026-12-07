@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { ArrowRight, Boxes, Eye, EyeOff, LoaderCircle } from 'lucide-react'
+import { ArrowRight, AtSign, Boxes, CircleAlert, Eye, EyeOff, LoaderCircle, LockKeyhole, UserRound } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -13,13 +13,15 @@ function AuthField({ label, error, hint, type = 'text', ...props }) {
   const id = useId()
   const [visible, setVisible] = useState(false)
   const password = type === 'password'
+  const Icon = password ? LockKeyhole : type === 'email' ? AtSign : UserRound
   const description = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ')
   return (
     <div className="auth-field">
       <label htmlFor={id}>{label}</label>
-      <div className="auth-input-wrap">
+      <div className={`auth-input-wrap${error ? ' has-error' : ''}`}>
+        <Icon size={16} className="auth-field-icon" aria-hidden="true" />
         <input {...props} id={id} type={visible ? 'text' : type} aria-invalid={Boolean(error)}
-          aria-describedby={description || undefined} className={password ? 'has-toggle' : undefined} />
+          aria-describedby={description || undefined} />
         {password && (
           <button type="button" className="auth-eye" aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
             aria-pressed={visible} onClick={() => setVisible(!visible)}>
@@ -28,7 +30,7 @@ function AuthField({ label, error, hint, type = 'text', ...props }) {
         )}
       </div>
       {hint && <small id={`${id}-hint`}>{hint}</small>}
-      {error && <p className="auth-error" id={`${id}-error`}>{error.message}</p>}
+      {error && <p className="auth-error" id={`${id}-error`}><CircleAlert size={13} aria-hidden="true" />{error.message}</p>}
     </div>
   )
 }
@@ -106,7 +108,7 @@ function AuthPage({ creating = false }) {
               {...register('confirm_password', { required: 'Confirm your password.', validate: value => value === getValues('password') || 'Passwords do not match.' })}
               error={errors.confirm_password} />}
             {errors.root?.server && <p role="alert" className="auth-form-error">{errors.root.server.message}</p>}
-            <button type="submit" disabled={isSubmitting} className="auth-submit">
+            <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting} className="auth-submit">
               {isSubmitting && <LoaderCircle size={16} className="auth-spinner" />}
               {creating ? (isSubmitting ? 'Creating account…' : 'Create account') : (isSubmitting ? 'Signing in…' : 'Sign in')}
               {!isSubmitting && <ArrowRight size={16} />}
