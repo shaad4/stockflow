@@ -1,3 +1,4 @@
+import hashlib
 from django.db import transaction
 from django.db.models import F
 
@@ -15,3 +16,13 @@ def generate_product_id():
 
 def generate_product_code(product_id):
     return f"PRD-{product_id}"
+
+
+def generate_combination_key(option_ids):
+    sorted_ids = sorted(
+        str(option_id) for option_id in option_ids
+    )
+
+    raw_key = ":".join(sorted_ids)
+
+    return hashlib.sha256(raw_key.encode()).hexdigest()
