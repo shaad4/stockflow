@@ -8,11 +8,17 @@ const center = { aspect: 1, zoom: 1, x: 0.5, y: 0.5 }
 const ratios = [{ label: '1:1', value: 1 }, { label: '4:3', value: 4 / 3 }, { label: '3:4', value: 3 / 4 }]
 const clamp = value => Math.max(0, Math.min(1, value))
 
+function zoomLimit(image, aspect) {
+  const fit = cropRect(image.naturalWidth, image.naturalHeight, { aspect, zoom: 1 })
+  return Math.floor(Math.min(4, fit.width, fit.height) * 100) / 100
+}
+
 // Recalculate the offsets around the current subject when the frame changes size.
 function reframe(image, previous, change) {
   const width = image.naturalWidth
   const height = image.naturalHeight
   const next = { ...previous, ...change }
+  next.zoom = Math.min(zoomLimit(image, next.aspect), Math.max(1, next.zoom))
   const before = cropRect(width, height, previous)
   const after = cropRect(width, height, next)
   return {
@@ -65,7 +71,7 @@ function CropViewport({ image, crop, setCrop, disabled }) {
   }
 
   return (
-    <div className="crop-stage" style={{ '--frame-aspect': crop.aspect }}
+    <div className="crop-stage" style={{ '--frame-aspect': rect.width / rect.height }}
       onPointerDown={startDrag}
       onPointerMove={event => {
         const start = drag.current
@@ -93,6 +99,7 @@ export function ImageCropDialog({ file, initialCrop, onApply, onClose }) {
   const [crop, setCrop] = useState(initialCrop ?? center)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const maxZoom = image ? zoomLimit(image, crop.aspect) : 1
 
   useEffect(() => {
     const dialog = modal.current
@@ -117,7 +124,7 @@ export function ImageCropDialog({ file, initialCrop, onApply, onClose }) {
   }, [file])
 
   function zoomTo(value) {
-    setCrop(previous => reframe(image, previous, { zoom: Math.max(1, Math.min(4, value)) }))
+    setCrop(previous => reframe(image, previous, { zoom: value }))
   }
 
   async function apply() {
@@ -152,6 +159,7 @@ export function ImageCropDialog({ file, initialCrop, onApply, onClose }) {
           <legend>Aspect ratio</legend>
           <div>{ratios.map(({ value, label }) => (
             <button type="button" key={label} aria-pressed={crop.aspect === value}
+              disabled={image && (value > image.naturalWidth || value < 1 / image.naturalHeight)}
               onClick={() => setCrop(previous => reframe(image, previous, { aspect: value }))}>{label}</button>
           ))}</div>
         </fieldset>
@@ -159,10 +167,10 @@ export function ImageCropDialog({ file, initialCrop, onApply, onClose }) {
         <div className="crop-zoom">
           <button type="button" className="icon-button" disabled={!image || busy || crop.zoom <= 1} aria-label="Zoom out" onClick={() => zoomTo(crop.zoom - 0.25)}><ZoomOut size={16} /></button>
           <input type="range" id="crop-zoom" aria-label="Zoom" aria-valuetext={`${Math.round(crop.zoom * 100)} percent`}
-            min={1} max={4} step={0.01} value={crop.zoom} disabled={!image || busy}
-            style={{ '--zoom-progress': `${100 * (crop.zoom - 1) / 3}%` }}
+            min={1} max={maxZoom} step={0.01} value={crop.zoom} disabled={busy || maxZoom <= 1}
+            style={{ '--zoom-progress': `${maxZoom > 1 ? 100 * (crop.zoom - 1) / (maxZoom - 1) : 0}%` }}
             onChange={event => zoomTo(Number(event.target.value))} />
-          <button type="button" className="icon-button" disabled={!image || busy || crop.zoom >= 4} aria-label="Zoom in" onClick={() => zoomTo(crop.zoom + 0.25)}><ZoomIn size={16} /></button>
+          <button type="button" className="icon-button" disabled={busy || crop.zoom >= maxZoom} aria-label="Zoom in" onClick={() => zoomTo(crop.zoom + 0.25)}><ZoomIn size={16} /></button>
         </div>
         {file.type === 'image/gif' && <p className="crop-format-note">The cropped GIF will be saved as a still PNG.</p>}
         {error && <p className="crop-error" role="alert">{error}</p>}

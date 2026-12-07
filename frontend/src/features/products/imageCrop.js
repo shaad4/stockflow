@@ -33,6 +33,9 @@ export async function cropImage(imageElement, originalFile, crop) {
   canvas.height = Math.max(1, Math.min(Math.floor(rect.height), Math.round(rect.height * scale)))
   const context = canvas.getContext('2d')
   if (!context) throw new Error('The browser could not open a canvas for the crop.')
+  const exactPixels = Number.isInteger(rect.x) && Number.isInteger(rect.y) &&
+    canvas.width === rect.width && canvas.height === rect.height
+  context.imageSmoothingEnabled = !exactPixels
   context.imageSmoothingQuality = 'high'
   context.drawImage(imageElement, rect.x, rect.y, rect.width, rect.height, 0, 0, canvas.width, canvas.height)
 
