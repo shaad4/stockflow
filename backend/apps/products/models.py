@@ -7,7 +7,15 @@ from versatileimagefield.fields import VersatileImageField
 
 # Create your models here.
 
+class ProductIDCounter(models.Model):
+    last_id = models.BigIntegerField(default=1000)
 
+    class Meta:
+        db_table = "products_id_counter"
+
+    def __str__(self):
+        return str(self.last_id)
+    
 class Products(models.Model):
     id = models.UUIDField(
         primary_key=True,
