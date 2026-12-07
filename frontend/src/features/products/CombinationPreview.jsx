@@ -1,26 +1,41 @@
 import { useState } from "react";
-import { Layers3 } from "lucide-react";
+import { ChevronDown, Layers3 } from "lucide-react";
 import { useWatch } from "react-hook-form";
 import { combinationLimit, getPreview } from "./productForm";
 
-const rowLimit = 8;
+const pageSize = 8;
 
 export function CombinationPreview({ control }) {
   const variants = useWatch({ control, name: "variants" });
-  const [shown, setShown] = useState(rowLimit);
+  const [shown, setShown] = useState(pageSize);
   const { count, combinations } = getPreview(variants, 0, shown);
+  const overLimit = count > combinationLimit;
   return (
-    <section className="panel product-preview" aria-labelledby="combination-heading">
-      <div className="product-preview-title"><Layers3 size={20} /><h2 id="combination-heading">Combination preview</h2></div>
-      {count > combinationLimit ? (
-        <p className="product-form-error" role="alert">This product exceeds the 1,000-combination limit. Remove options to continue.</p>
+    <section className="intake-preview" aria-labelledby="combination-heading">
+      <div className="preview-heading">
+        <Layers3 size={20} strokeWidth={1.5} aria-hidden="true" />
+        <h2 id="combination-heading">Combination preview</h2>
+      </div>
+      <div className="preview-count" aria-live="polite" aria-atomic="true">
+        <strong>{Number.isFinite(count) ? count.toLocaleString() : "1,000+"}</strong>
+        <span>stock combination{count === 1 ? "" : "s"}</span>
+      </div>
+      {overLimit ? (
+        <p className="product-form-error" role="alert">Reduce the options to 1,000 combinations or fewer.</p>
       ) : count ? (
         <>
-          <p aria-live="polite">{count.toLocaleString()} stock combination{count === 1 ? "" : "s"}</p>
-          <ul className="product-preview-list">{combinations.map((labels, i) => <li key={i}>{labels.join(" / ")}</li>)}</ul>
-          {shown < count && <button type="button" className="product-add-option" onClick={() => setShown(shown + rowLimit)}>Show more</button>}
+          <div className="preview-table-scroll" tabIndex={0} role="region" aria-label="Preview of variant combinations">
+            <table>
+              <thead><tr>{variants.map((variant, index) => <th key={index} scope="col">{variant.name.trim() || `Variant ${index + 1}`}</th>)}</tr></thead>
+              <tbody>{combinations.map((options, row) => (
+                <tr key={row}>{options.map((value, col) => <td key={col}>{value}</td>)}</tr>
+              ))}</tbody>
+            </table>
+          </div>
+          {shown < count && <button type="button" className="intake-inline-button" onClick={() => setShown(shown + pageSize)}><ChevronDown size={14} /> Show more</button>}
         </>
-      ) : <p>Enter options for each variant to see the combinations.</p>}
+      ) : <p className="preview-empty">Enter an option for each variant to see the combinations.</p>}
+      <div className="preview-limit">Maximum per product <span>{combinationLimit.toLocaleString()}</span></div>
     </section>
   );
 }

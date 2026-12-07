@@ -2,13 +2,13 @@ import { useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm, useFieldArray } from "react-hook-form";
-import { Plus } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { getErrorMessage, getFieldErrors } from "@/lib/errors";
 import { CombinationPreview } from "./CombinationPreview";
 import { FormError, VariantEditor } from "./VariantEditor";
 import { createProduct, emptyVariant, validateImage, validateProduct } from "./productForm";
-import "./products.css";
+import { ProductImageField } from "./ProductImageField";
 import "./create-product.css";
 
 function backendField(path) {
@@ -60,48 +60,61 @@ export function CreateProductPage() {
     }
   }
 
+  function removeVariant(index) {
+    variants.remove(index);
+    requestAnimationFrame(() => form.setFocus(`variants.${Math.min(index, variants.fields.length - 2)}.name`));
+  }
+
   return (
-    <>
-      <header className="page-heading">
-        <div><h1>Create product</h1><p>Add a product and define its stock combinations.</p></div>
-      </header>
-      <form className="product-form" onSubmit={form.handleSubmit(submit)} noValidate>
-        <div className="product-form-body">
-          <section className="panel product-form-section" aria-labelledby="product-information">
+    <div className="product-intake">
+      <header className="page-heading"><h1>Create product</h1></header>
+      <form className="intake-form" onSubmit={form.handleSubmit(submit)} noValidate>
+        <div className="intake-sheet">
+          <section className="intake-section" aria-labelledby="product-information">
             <h2 id="product-information">Product information</h2>
-            <div className="product-field">
-              <label htmlFor="product-name">Product name</label>
-              <input id="product-name" {...register("name")} maxLength={255} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} placeholder="e.g. Cotton shirt" />
-              <FormError id="name-error" error={errors.name} />
-            </div>
-            <div className="product-field">
-              <label htmlFor="product-hsn">HSN code <span>(optional)</span></label>
-              <input id="product-hsn" {...register("hsn_code")} maxLength={255} aria-invalid={Boolean(errors.hsn_code)} aria-describedby={errors.hsn_code ? "hsn-error" : undefined} />
-              <FormError id="hsn-error" error={errors.hsn_code} />
-            </div>
-            <div className="product-field">
-              <label htmlFor="product-image">Product image <span>(optional)</span></label>
-              <input type="file" id="product-image" {...register("image")} accept="image/jpeg,image/png,image/webp,image/gif" aria-invalid={Boolean(errors.image)} aria-describedby={errors.image ? "image-error" : "image-types"} />
-              <small id="image-types">JPEG, PNG, WebP, or GIF</small>
-              <FormError id="image-error" error={errors.image} />
+            <div className="intake-basics">
+              <div className="intake-fields">
+                <div className="intake-field">
+                  <label className="intake-label" htmlFor="product-name">Product name</label>
+                  <input id="product-name" {...register("name")} maxLength={255} aria-required="true"
+                    aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined}
+                    placeholder="e.g. Cotton shirt" />
+                  <FormError id="name-error" error={errors.name} />
+                </div>
+                <div className="intake-field">
+                  <label className="intake-label" htmlFor="product-hsn">HSN code <span>(optional)</span></label>
+                  <input id="product-hsn" {...register("hsn_code")} maxLength={255}
+                    aria-invalid={Boolean(errors.hsn_code)} aria-describedby={errors.hsn_code ? "hsn-error" : undefined} />
+                  <FormError id="hsn-error" error={errors.hsn_code} />
+                </div>
+              </div>
+              <ProductImageField form={form} />
             </div>
           </section>
-          <section className="panel product-form-section" aria-labelledby="product-variants">
-            <div><h2 id="product-variants">Variants</h2><p className="product-section-description">Add at least one variant and its options.</p></div>
+          <section className="intake-section" aria-labelledby="product-variants">
+            <h2 id="product-variants">Variants</h2>
+            <p className="intake-help">Add at least one variant and an option for each variant.</p>
             {variants.fields.map((variant, index) => (
-              <VariantEditor key={variant.id} index={index} control={control} register={register} errors={errors.variants?.[index]} onlyVariant={variants.fields.length === 1} removeVariant={() => variants.remove(index)} />
+              <VariantEditor key={variant.id} index={index} form={form} errors={errors.variants?.[index]}
+                onlyVariant={variants.fields.length === 1} removeVariant={() => removeVariant(index)} />
             ))}
             <FormError error={errors.variants?.root} />
-            <div><button type="button" className="btn btn-secondary" onClick={() => variants.append(emptyVariant())}><Plus size={15} /> Add variant</button></div>
+            <button type="button" className="intake-add-variant" onClick={() => variants.append(emptyVariant(), { focusName: `variants.${variants.fields.length}.name` })}>
+              <Plus size={15} /> Add variant
+            </button>
           </section>
-          <FormError error={errors.root?.server} />
-          <div className="product-form-actions">
-            <Link to="/products" className="btn btn-secondary">Cancel</Link>
-            <button type="submit" className="btn btn-primary" disabled={isSubmitting} aria-busy={isSubmitting}>{isSubmitting ? "Creating…" : "Create product"}</button>
-          </div>
         </div>
-        <CombinationPreview control={control} />
+        <aside className="intake-sidebar" aria-label="Review and save product">
+          <CombinationPreview control={control} />
+          <FormError error={errors.root?.server} />
+          <div className="intake-actions">
+            <button type="submit" className="btn btn-primary" disabled={isSubmitting} aria-busy={isSubmitting}>
+              {isSubmitting ? "Creating…" : "Create product"} <ArrowRight size={16} />
+            </button>
+            <Link to="/products" className="intake-cancel">Cancel</Link>
+          </div>
+        </aside>
       </form>
-    </>
+    </div>
   );
 }
