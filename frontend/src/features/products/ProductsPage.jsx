@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowUpRight, Package, Plus, Search } from "lucide-react";
+import { ArrowUpRight, Package, Plus, Search, X } from "lucide-react";
 import { Pagination } from "@/components/ui/Pagination";
+import { SelectField } from "@/components/ui/SelectField";
 import { formatQuantity } from "@/features/inventory/quantity";
 import { getErrorMessage } from "@/lib/errors";
 import { productPageOptions } from "./api";
@@ -10,6 +11,11 @@ import { ProductImage } from "./ProductImage";
 import "./products.css";
 
 const pageSize = 20;
+const statusOptions = [
+  { value: "", label: "All statuses" },
+  { value: "active", label: "Active" },
+  { value: "inactive", label: "Inactive" },
+];
 
 function CatalogRows({ products }) {
   return products.map((product) => (
@@ -53,6 +59,7 @@ export function ProductsPage() {
   const page = Number(params.get("page")) || 1;
   const validPage = Number.isSafeInteger(page) && page > 0 ? page : 1;
   const [search, setSearch] = useState("");
+  const searchInput = useRef(null);
   const [status, setStatus] = useState("");
   const query = useQuery(productPageOptions(validPage, pageSize));
   const searchTerm = search.trim().toLowerCase();
@@ -76,13 +83,21 @@ export function ProductsPage() {
       </header>
       <section className="panel product-catalog" aria-label="Product catalog">
         <div className="catalog-tools">
-          <div className="catalog-search">
-            <Search size={16} />
-            <input aria-label="Search products on this page" placeholder="Search this page…" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+          <div className="catalog-filter">
+            <label htmlFor="catalog-search">Search this page</label>
+            <div className="catalog-search">
+              <Search size={16} aria-hidden="true" />
+              <input ref={searchInput} id="catalog-search" aria-label="Search products on this page" placeholder="Product name or code" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+              {search && <button type="button" aria-label="Clear product search" onClick={() => {
+                setSearch("");
+                searchInput.current?.focus();
+              }}><X size={14} aria-hidden="true" /></button>}
+            </div>
           </div>
-          <select aria-label="Filter status on this page" value={status} onChange={(event) => setStatus(event.target.value)}>
-            <option value="">All statuses on this page</option><option value="active">Active</option><option value="inactive">Inactive</option>
-          </select>
+          <div className="catalog-filter catalog-status-filter">
+            <label htmlFor="catalog-status">Status on this page</label>
+            <SelectField id="catalog-status" label="Filter status on this page" value={status} onChange={setStatus} options={statusOptions} />
+          </div>
         </div>
         {query.isError ? (
           <div className="product-empty" role="alert">

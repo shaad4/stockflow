@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowDownLeft, ArrowUpRight, Boxes, ChevronDown, Package, Plus } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Boxes, Package, Plus } from 'lucide-react'
 import { Pagination } from '@/components/ui/Pagination'
+import { SelectField } from '@/components/ui/SelectField'
 import { productPageOptions } from '@/features/products/api'
 import { productOptions } from '@/features/products/productLookup'
 import { stockPageOptions } from './api'
@@ -19,7 +20,7 @@ function StockCombinations({ product }) {
   return (
     <section className="panel inventory-panel" aria-labelledby="stock-heading">
       <div className="inventory-panel-heading">
-        <h2 id="stock-heading">Stock combinations</h2>
+        <h2 id="stock-heading"><Boxes size={18} aria-hidden="true" /> Stock combinations</h2>
         {stocks.data && <span className="inventory-count">{stocks.data.count.toLocaleString()} {stocks.data.count === 1 ? 'SKU' : 'SKUs'}</span>}
       </div>
       {stocks.isPending ? <InventoryLoading label="Loading stock combinations" /> :
@@ -69,6 +70,11 @@ export function StockPage() {
     enabled: Boolean(products.data && selectedId && !listed),
   })
   const product = listed ?? linked.data
+  const pickerOptions = choices.map(item => ({ value: item.id, label: `${item.ProductName} · ${item.ProductCode}` }))
+  if (!listed && selectedId) {
+    const label = linked.isPending ? 'Loading product…' : product?.ProductName ?? 'Product unavailable'
+    pickerOptions.unshift({ value: selectedId, label })
+  }
   const changeProduct = id => {
     const next = new URLSearchParams(params)
     if (id) next.set('product', id)
@@ -79,7 +85,7 @@ export function StockPage() {
   return (
     <div className="inventory-page">
       <div className="page-heading"><div><h1>Stock management</h1><p>Review available stock and record purchases and sales.</p></div></div>
-      <section className="inventory-selection" aria-label="Product selection">
+      <section className="panel inventory-selection" aria-label="Product selection">
         {products.isPending ? <InventoryLoading label="Loading products" /> :
           products.isError ? <InventoryError query={products} /> :
           !products.data.count ? <InventoryEmpty icon={Package} title="No products yet"><p>Create a product to start managing stock.</p>
@@ -88,10 +94,7 @@ export function StockPage() {
             <div className="inventory-selector">
               <div className="inventory-picker">
                 <label id="select-product" htmlFor="product-picker">Select product</label>
-                <div className="inventory-select-wrapper"><select id="product-picker" value={selectedId ?? ''} onChange={event => changeProduct(event.target.value)}>
-                  {!listed && selectedId && <option value={selectedId}>{linked.isPending ? 'Loading product…' : product?.ProductName ?? 'Product unavailable'}</option>}
-                  {choices.map(item => <option key={item.id} value={item.id}>{item.ProductName} · {item.ProductCode}</option>)}
-                </select><ChevronDown size={15} aria-hidden="true" /></div>
+                <SelectField id="product-picker" label="Select product" value={selectedId ?? ''} onChange={changeProduct} options={pickerOptions} placeholder="Choose a product" />
               </div>
               {product && <div className="product-balance"><span>Total stock</span><strong>{formatQuantity(product.TotalStock)}</strong></div>}
             </div>
