@@ -10,7 +10,7 @@ export default function DeployButton() {
     <GlassActionButton
       material="tinted"
       size="md"
-      className="bg-[#315bd6] text-white"
+      className="bg-[#a9c5ff] text-[#142c58]"
       pendingLabel="Deploying…"
       successLabel="Deployed"
       onAction={previewDeployment}
