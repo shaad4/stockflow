@@ -1,0 +1,15 @@
+.transactions-table { min-width: 880px; }
+.transaction-cell { display: grid; gap: 3px; }
+time.transaction-cell, .transaction-user { white-space: nowrap; }
+.transaction-cell small { font-size: .73rem; color: var(--muted); }
+.transaction-product strong { font-weight: 650; overflow-wrap: anywhere; }
+.transaction-type {
+  display: inline-flex; align-items: center; gap: 4px;
+  border-radius: 5px; padding: 3px 7px; font-size: .74rem; font-weight: 600; white-space: nowrap;
+}
+.transaction-type.purchase { color: #166549; background: #e9f7f0; }
+.transaction-type.sale { color: #a74348; background: #ffeff0; }
+.transaction-quantity.purchase { color: #166549; }
+.transaction-quantity.sale { color: #a74348; }
+.transaction-user { color: var(--muted); font-size: .77rem; }
+.transaction-remarks { max-width: 240px; min-width: 100px; overflow-wrap: anywhere; white-space: pre-line; }
